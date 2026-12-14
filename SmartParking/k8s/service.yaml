@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartparking-service
+  namespace: smartparking
+spec:
+  type: LoadBalancer
+  selector:
+    app: smartparking
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

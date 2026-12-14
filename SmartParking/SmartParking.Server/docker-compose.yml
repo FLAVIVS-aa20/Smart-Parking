@@ -1,0 +1,26 @@
+services:
+  smartparking-app:
+    build:
+      context: ..
+      dockerfile: SmartParking.Server/Dockerfile
+    container_name: smartparking-app
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/smartparking.db
+      - Jwt__Key=SmartParkingSuperSecretKey_ChangeInProduction_AtLeast32Chars!
+      - Jwt__Issuer=SmartParking.Server
+      - Jwt__Audience=SmartParking.Client
+    volumes:
+      - smartparking_data:/app/data
+    networks:
+      - smartparking-net
+    restart: unless-stopped
+
+volumes:
+  smartparking_data:
+
+networks:
+  smartparking-net:
+    driver: bridge

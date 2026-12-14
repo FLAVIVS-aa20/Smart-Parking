@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartparking-config
+  namespace: smartparking
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ConnectionStrings__DefaultConnection: "Data Source=/app/data/smartparking.db"
+  Jwt__Issuer: "SmartParking.Server"
+  Jwt__Audience: "SmartParking.Client"

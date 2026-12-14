@@ -1,0 +1,104 @@
+@page "/reservations"
+@inject ApiService Api
+@inject NavigationManager Nav
+
+<PageTitle>My Reservations - SmartParking</PageTitle>
+
+@if (!Api.IsAuthenticated)
+{
+    <div class="alert alert-info">
+        Please <a href="/login">login</a> to view your reservations.
+    </div>
+}
+else
+{
+    <h3 class="mb-3">My Reservations</h3>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="alert @(isError ? "alert-danger" : "alert-success")">@statusMessage</div>
+    }
+
+    @if (reservations is null)
+    {
+        <p>Loading reservations...</p>
+    }
+    else if (reservations.Count == 0)
+    {
+        <p class="text-muted">You have no reservations yet.</p>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Slot</th>
+                    <th>Reserved At (UTC)</th>
+                    <th>Released At (UTC)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in reservations)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.SlotNumber</td>
+                        <td>@item.ReservedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@(item.ReleasedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                        <td>
+                            <span class="badge @(item.Status == ReservationStatus.Active ? "bg-primary" : "bg-secondary")">
+                                @item.Status
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.Status == ReservationStatus.Active)
+                            {
+                                <button class="btn btn-sm btn-warning"
+                                        disabled="@isBusy"
+                                        @onclick="() => ReleaseAsync(item.Id)">
+                                    Release
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<ReservationResponseDto>? reservations;
+    private bool isBusy;
+    private string? statusMessage;
+    private bool isError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Api.IsAuthenticated)
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+        await LoadReservationsAsync();
+    }
+
+    private async Task LoadReservationsAsync()
+    {
+        reservations = await Api.GetMyReservationsAsync();
+    }
+
+    private async Task ReleaseAsync(int reservationId)
+    {
+        isBusy = true;
+        statusMessage = null;
+
+        var (success, error) = await Api.ReleaseReservationAsync(reservationId);
+        isError = !success;
+        statusMessage = success ? "Slot released successfully!" : error;
+
+        await LoadReservationsAsync();
+        isBusy = false;
+    }
+}

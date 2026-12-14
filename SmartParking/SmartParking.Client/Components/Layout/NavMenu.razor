@@ -1,0 +1,38 @@
+@inject ApiService Api
+@inject NavigationManager Nav
+@implements IDisposable
+
+<nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+    <a class="navbar-brand fw-bold" href="/">SmartParking</a>
+    <div class="navbar-nav me-auto">
+        @if (Api.IsAuthenticated)
+        {
+            <NavLink class="nav-link" href="/parking">Parking Slots</NavLink>
+            <NavLink class="nav-link" href="/reservations">My Reservations</NavLink>
+        }
+    </div>
+    <div class="navbar-nav">
+        @if (Api.IsAuthenticated)
+        {
+            <span class="navbar-text me-3 text-light">Hello, @Api.UserName</span>
+            <button class="btn btn-outline-light btn-sm" @onclick="HandleLogout">Logout</button>
+        }
+        else
+        {
+            <NavLink class="nav-link" href="/login">Login</NavLink>
+            <NavLink class="nav-link" href="/register">Register</NavLink>
+        }
+    </div>
+</nav>
+
+@code {
+    protected override void OnInitialized() => Api.OnAuthStateChanged += StateHasChanged;
+
+    private void HandleLogout()
+    {
+        Api.Logout();
+        Nav.NavigateTo("/login");
+    }
+
+    public void Dispose() => Api.OnAuthStateChanged -= StateHasChanged;
+}
