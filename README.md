@@ -8,7 +8,7 @@ A simple, practical, university-ready software architecture for a **Mini Smart P
 
 | Layer | Technology | Role |
 | :--- | :--- | :--- |
-| **Language** | C# (.NET 10) | Shared language across frontend, backend, models, and DTOs |
+| **Language** | C# (.NET 9) | Shared language across frontend, backend, models, and DTOs |
 | **Frontend** | Blazor WebAssembly (`SmartParking.Client`) | Razor components (`Login`, `Register`, `Parking`, `Reservations`) + `ApiService` |
 | **Backend** | ASP.NET Core Web API (`SmartParking.Server`) | REST API, JWT authentication, business logic, static hosting of Blazor WASM |
 | **Data Access** | Entity Framework Core | ORM, LINQ queries, transactional `SaveChangesAsync()`, SQLite configuration |
